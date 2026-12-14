@@ -1,91 +1,48 @@
 # Files Tokenizer and Analyzer
 
-A tokenizer tool built with React, TypeScript, and Vite. Analyze text across multiple AI providers with real-time token counting, cost calculation, and advanced visualization features.
+Count text and image tokens, inspect token frequency, and estimate costs in USD or INR. [Open Files Tokenizer](https://tokenizer.twinql.ai/).
 
-> **Supports OpenAI, Anthropic, and Google AI tokenizers with cost estimation.**
+## Models
 
-**Check out: [https://tokenizer.twinql.ai/](https://tokenizer.twinql.ai/)**
+Catalog and standard rates reviewed on December 14, 2026. The app opens with OpenAI. Selecting another provider loads its current default. The menu also includes smaller options and recent releases that still respond to API requests.
 
-## Features
+| Provider | Default | Model and pricing source |
+| --- | --- | --- |
+| OpenAI | GPT-6.3 Astra | [Model catalog](https://developers.openai.com/api/docs/models), [pricing](https://developers.openai.com/api/docs/pricing) |
+| Anthropic | Claude Fable 5.2 | [Model catalog](https://platform.claude.com/docs/en/models/overview), [release notes](https://platform.claude.com/docs/en/release-notes/overview), [pricing](https://platform.claude.com/docs/en/about-claude/pricing) |
+| Google | Gemini 4 Neon | [Model catalog](https://aistudio.google.com/docs/models), [release announcement](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/), [pricing](https://aistudio.google.com/docs/pricing) |
+| Meta | Muse Ember 1.1 | [Model catalog](https://dev.meta.ai/docs/models), [pricing](https://dev.meta.ai/docs/pricing-rate-limits) |
+| Mistral | Mistral Large 4 | [Model catalog](https://docs.mistral.ai/models), [pricing](https://docs.mistral.ai/inference/pricing), [Medium 3.5 pricing](https://mistral.ai/news/vibe-remote-agents-mistral-medium-3-5/) |
+| xAI | Grok 4.7 | [Provider pricing](https://docs.grok.com/developers/pricing), [OpenRouter model versions](https://openrouter.ai/x-ai/grok) |
+| Qwen | Qwen4-Max | [Model card](https://www.alibabacloud.com/help/en/model-studio/qwen4-max), [Singapore International pricing](https://www.alibabacloud.com/help/en/model-studio/model-pricing) |
 
-### 🔤 **Text Analysis**
-*   **Text Input:** Paste text directly or upload multiple files simultaneously
-*   **Real-time Metrics:** Character count, word count, and token count
-*   **Frequency Analysis:** Top 10 most frequent words and tokens with interactive charts
+## Local text encodings
 
-### 🤖 **Multi-Provider Support**
-*   **OpenAI:** Real-time tokenization with models like GPT-4o, o1, o3, o4-mini
-*   **Anthropic:** API-based counting for Claude Sonnet 4, Claude Opus 4, Claude 3.5 models
-*   **Google:** Gemini 2.5 Flash, Gemini 2.0 Flash, and Gemini 2.5 Pro support
+Under **OpenAI → Model**, select `o200k_base` or `cl100k_base` to count text and inspect token IDs with that encoding. These modes process text files locally. Choose an API model for image counts and cost estimates.
 
-### 💰 **Cost Calculation**
-*   **Real-time Pricing:** Input/output cost estimation for all supported models
-*   **Multi-Currency:** USD and INR support with live exchange rates
-*   **Per-File Breakdown:** Individual token and cost analysis for attached files
+The Output panel shows which encoding generates the token IDs. OpenAI model estimates use `o200k_base`. An API input count also accounts for images and request formatting using the selected model's tokenizer. [OpenAI token counting guide](https://developers.openai.com/api/docs/guides/token-counting), [tiktoken model mappings](https://github.com/openai/tiktoken/blob/main/tiktoken/model.py).
 
-### 📁 **Advanced File Support**
-*   **Text Files:** `.txt`, `.md`, `.csv`, `.html`, `.css`
-*   **Code Files:** `.js`, `.jsx`, `.ts`, `.tsx`, `.json`, `.py`, `.java`, `.c`, `.cpp`, `.go`, `.rs`
-*   **Documents:** `.docx`, `.pdf` with full text extraction
-*   **Spreadsheets:** `.xlsx`, `.xls` with data parsing
-*   **Multi-file Upload:** Attach and analyze multiple files with individual token tracking
+## Count files and screenshots
 
-### 🎨 **Visualization & UI**
-*   **Token Visualization:** Color-coded token display with virtualization for large texts
-*   **Interactive Charts:** Word and token frequency analysis with responsive charts
-*   **Dark/Light Mode:** Toggle between themes
-*   **Token/ID Toggle:** View actual tokens or their numeric IDs (OpenAI models)
+- Paste text, drop files anywhere on the page, or paste a screenshot into the input. The file picker also accepts multiple files. The app extracts editable text from text and code files, DOCX, PDF, XLSX, and XLS.
+- Attach PNG, JPEG, GIF, or WebP images. The app converts GIF and WebP to a still PNG for API use.
+- OpenAI estimates tokens on-device with `o200k_base` and the [published high-detail image rules](https://developers.openai.com/api/docs/guides/images-vision#calculating-costs). The GPT-6 image estimate uses the published GPT-6 Astra rule. Select **Count with API** for the selected model's input count.
+- OpenAI, Anthropic, Google, and Meta use provider count endpoints. Mistral, xAI, and Qwen report input usage from short, billable requests. xAI uses an OpenRouter key for browser access. Qwen uses a Singapore pay-as-you-go Model Studio key.
+- The main count measures the combined text and image input. The attachment list shows each file's count. An individual API count may include request formatting, so the file counts can differ from their share of the combined count.
+- Enter an expected output length to estimate output cost. Prices use standard, uncached rates and documented context tiers where configured. The provider invoice can reflect different terms, including regional rates, promotions, or routing.
 
-### ⚡ **User Experience**
-*   **Keyboard Shortcuts:** `Ctrl/Cmd + Enter` for quick token calculation
-*   **Local Storage:** API keys and preferences saved locally
-*   **Responsive Design:** Works across desktop and mobile devices
-*   **Real-time Updates:** Instant recalculation for OpenAI models
+Local estimates and file extraction run in the browser. API counting sends the analyzed text and images to the selected service. The browser saves entered API keys locally. Remove a key by clearing its field.
 
-## Local Setup
+## Local setup
 
-1.  **Clone the repository:**
-    ```bash
-    git clone <repository-url>
-    cd tokenizer
-    ```
-2.  **Install dependencies:**
-    ```bash
-    npm install
-    # or
-    yarn install
-    ```
-3.  **Set up API Keys:**
-    *   **Anthropic:** Obtain API key from [Anthropic Console](https://console.anthropic.com/)
-    *   **Google:** Obtain API key from [Google AI Studio](https://aistudio.google.com/)
-    *   API keys are stored locally in your browser for security
+Run `npm ci` to install dependencies. Run `npm run build` for a production build or `npm run lint` to check the source.
 
-4.  **Run the development server:**
-    ```bash
-    npm run dev
-    # or
-    yarn dev
-    ```
-5.  Open your browser and navigate to the local development URL (usually `http://localhost:5173`).
+## TODO
 
-## Security
+- [x] Count image tokens from uploads and pasted screenshots.
+- [x] Flag repeated lines and offer to remove outer blank lines.
+- [ ] Add format-aware minification with a preview before applying changes.
 
-> **No** data leaves your browser.
+## Credits
 
-## Contributing
-
-We are actively looking for contributions! They are heartily welcome! Please feel free to submit issues or pull requests.
-
-## Thanks
-
-- Thanks to @niieani for his amazing lib [https://github.com/niieani/gpt-tokenizer](https://github.com/niieani/gpt-tokenizer)
-
-## TODO (help please!)
-
-- [x] ~~Better and organized UI~~
-- [x] ~~Add claude tokenizer support~~
-- [x] ~~Input/Output Pricing for each model~~
-- [x] ~~Multi-file uploads~~
-- [x] ~~Image token counting (from upload and screenshot)~~
-- [ ] Better text analysis and recommendations to reduce token usage
-- [ ] Automatic token minification
+Text tokenization uses [gpt-tokenizer](https://github.com/niieani/gpt-tokenizer).
